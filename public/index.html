@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Calculadora Luciano Flow</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1320'/%3E%3Cpath d='M20 60 Q35 25 60 25 Q80 25 80 45 Q80 65 60 65 H45' fill='none' stroke='%2336d399' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='70' r='6' fill='%234fb0ff'/%3E%3C/svg%3E" />
+  <style>
+    :root{
+      /* Paleta estilo Flow: verde/negro + azules suaves */
+      --bg:#0b1320; --bg2:#0d1a2a; --card:#111a2e; --muted:#8aa0b3; --text:#e8f0f7; --accent:#36d399; --accent2:#4fb0ff;
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2) 60%,#06101d);color:var(--text);-webkit-tap-highlight-color:transparent}
+    .wrap{max-width:960px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);box-shadow:0 10px 36px rgba(0,0,0,.35);padding:22px;margin-top:22px}
+    h1{font-weight:900;letter-spacing:.2px;margin:0 0 4px;font-size:clamp(22px,4vw,34px)}
+    p.sub{margin:0 0 18px;color:var(--muted);font-size:clamp(13px,2vw,15px)}
+    .grid{display:grid;gap:14px;grid-template-columns:1fr;}
+    @media(min-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+    label{display:block;font-size:13px;color:var(--muted);margin:4px 0 6px}
+    input[type=time],input[type=number]{width:100%;background:#0f1a2e;border:1px solid rgba(255,255,255,.12);color:var(--text);padding:12px;border-radius:12px;font-size:17px;outline:none;min-height:48px}
+    input[type=time]:focus,input[type=number]:focus{border-color:var(--accent)}
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{appearance:none;border:0;background:linear-gradient(90deg,var(--accent),#00b16a);color:#06101d;font-weight:800;padding:12px 16px;border-radius:12px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.35);transition:.15s transform;min-height:48px;font-size:16px}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.15)}
+    .out{background:#0f1a2e;border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:14px}
+    .kpi{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}
+    @media(min-width:780px){.kpi{grid-template-columns:repeat(3,1fr)}}
+    .k{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.08));border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px}
+    .k .t{color:var(--muted);font-size:12px;margin-bottom:6px}
+    .k .v{font-weight:900;font-size:20px}
+    .muted{color:var(--muted)}
+    .mini{font-size:12px}
+    .footer{margin-top:16px;color:var(--muted);font-size:12px}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .danger{color:#ff6b6b}
+    .ok{color:var(--accent)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(79,176,255,.15);border:1px solid rgba(79,176,255,.35);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Calculadora Luciano Flow</h1>
+      <span class="badge">⚡ Adaptada a Android · iPhone · PC</span>
+    </div>
+    <p class="sub">Duración total y minutos a cobrar con minutos gratis y tarifa/hora. Diseño responsive y listo para Vercel.</p>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Ingreso (hora)</label>
+          <div class="row">
+            <input id="inTime" type="time" step="60" autocomplete="off" />
+            <button class="btn secondary" id="btnNowIn">Ahora</button>
+          </div>
+          <div class="hint">Ej: <code>12:32</code> equivale a <strong>12:32 PM</strong></div>
+        </div>
+        <div>
+          <label>Retiro (hora)</label>
+          <div class="row">
+            <input id="outTime" type="time" step="60" autocomplete="off" />
+            <button class="btn secondary" id="btnNowOut">Ahora</button>
+          </div>
+          <div class="hint">Si el retiro es menor al ingreso, se asume que cruza medianoche (+24h).</div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:6px">
+        <div>
+          <label>Minutos gratis</label>
+          <input id="freeMin" type="number" min="0" step="1" value="90" inputmode="numeric" />
+        </div>
+        <div>
+          <label>Tarifa por hora (ARS)</label>
+          <input id="hourRate" type="number" min="0" step="1" value="750" inputmode="numeric" />
+          <div class="hint">Ejemplo <strong>40 minutos</strong> → <strong id="sample40">—</strong></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:6px">
+        <button id="calc" class="btn">Calcular</button>
+      </div>
+
+      <div id="warn" class="hint danger" style="display:none;margin-top:12px">Completá ambas horas (Ingreso y Retiro).</div>
+
+      <div class="out" style="margin-top:14px">
+        <div class="kpi">
+          <div class="k">
+            <div class="t">Duración total (sin gratis)</div>
+            <div class="v" id="totalText">—</div>
+          </div>
+          <div class="k">
+            <div class="t">A cobrar (restando gratis)</div>
+            <div class="v" id="billText">—</div>
+          </div>
+          <div class="k">
+            <div class="t">Monto a cobrar</div>
+            <div class="v" id="amountText">—</div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px">Si los minutos gratis superan la estadía total, se cobra <strong>0 minutos</strong>.</div>
+      </div>
+
+      <div class="footer">
+        <strong>Ejemplo rápido:</strong> Ingreso 12:32 • Retiro 16:46 • Gratis 90 → Total 4h 14m → A cobrar <span class="ok">2h 44m</span>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =================== Helpers puras (testeables) ======================
+    const pad = (n) => String(n).padStart(2,'0');
+
+    function parseHHMMToMinutes(hhmm){
+      if(!hhmm || !/^[0-2]\d:[0-5]\d$/.test(hhmm)) return null;
+      const [h,m] = hhmm.split(':').map(Number);
+      return h*60 + m; // 0..1439
+    }
+
+    function fmtMinutes(total){
+      total = Math.max(0, Math.round(total));
+      const h = Math.floor(total/60);
+      const m = total % 60;
+      const hs = h === 1 ? 'hora' : 'horas';
+      const ms = m === 1 ? 'minuto' : 'minutos';
+      if(h>0 && m>0) return `${h} ${hs}, ${m} ${ms}`;
+      if(h>0) return `${h} ${hs}`;
+      return `${m} ${ms}`;
+    }
+
+    function fmtMoneyARS(n){
+      try{
+        return new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Math.round(n||0));
+      }catch(e){
+        return `$${Math.round(n||0)}`;
+      }
+    }
+
+    function calculate(inStr, outStr, freeMin, ratePerHour){
+      const inMin = parseHHMMToMinutes(inStr);
+      const outMin = parseHHMMToMinutes(outStr);
+      if(inMin===null || outMin===null){
+        return { error: 'time_required' };
+      }
+      let diff = outMin - inMin;
+      if(diff < 0) diff += 24*60; // cruce de medianoche
+      const total = diff;
+      const bill = Math.max(0, total - Math.max(0, Number(freeMin||0)));
+      const rate = Math.max(0, Number(ratePerHour||0));
+      const amount = rate>0 ? (bill/60)*rate : 0;
+      return { total, bill, amount, rate };
+    }
+
+    // Exponer helpers (opcional)
+    window.fmtMinutes = fmtMinutes;
+    window.calculate = calculate;
+
+    // =================== UI y eventos ====================================
+    const $ = (q) => document.querySelector(q);
+
+    function setNow(el){
+      const d = new Date();
+      el.value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function compute(){
+      const inStr = $('#inTime').value;
+      const outStr = $('#outTime').value;
+      const free = Math.max(0, Number($('#freeMin').value||0));
+      const rate = Math.max(0, Number($('#hourRate').value||0));
+
+      const res = calculate(inStr, outStr, free, rate);
+      if(res.error){
+        $('#warn').style.display='block';
+        $('#totalText').textContent = '—';
+        $('#billText').textContent  = '—';
+        $('#amountText').textContent= '—';
+        return null;
+      }
+      $('#warn').style.display='none';
+
+      $('#totalText').textContent = fmtMinutes(res.total);
+      $('#billText').textContent  = fmtMinutes(res.bill);
+      $('#amountText').textContent= rate>0 ? fmtMoneyARS(res.amount) : '—';
+
+      // Ejemplo de 40 minutos
+      const sample40 = rate>0 ? (40/60)*rate : 0;
+      $('#sample40').textContent = rate>0 ? fmtMoneyARS(sample40) : '—';
+
+      // Persistencia
+      try{
+        localStorage.setItem('cochera@in', inStr);
+        localStorage.setItem('cochera@out', outStr);
+        localStorage.setItem('cochera@free', String(free));
+        localStorage.setItem('cochera@rate', String(rate));
+      }catch(e){}
+
+      return { inStr, outStr, free, rate, ...res };
+    }
+
+    window.addEventListener('DOMContentLoaded',()=>{
+      // Valores por defecto (o guardados)
+      try{
+        const savedIn = localStorage.getItem('cochera@in');
+        const savedOut = localStorage.getItem('cochera@out');
+        const savedFree = localStorage.getItem('cochera@free');
+        const savedRate = localStorage.getItem('cochera@rate');
+        $('#inTime').value = savedIn  || '12:32';
+        $('#outTime').value= savedOut || '16:46';
+        if(savedFree) $('#freeMin').value = savedFree; // default en HTML ya 90
+        if(savedRate) $('#hourRate').value = savedRate; // default en HTML 750
+      }catch(e){}
+
+      compute();
+
+      $('#calc').addEventListener('click', compute);
+      $('#inTime').addEventListener('input', compute);
+      $('#outTime').addEventListener('input', compute);
+      $('#freeMin').addEventListener('input', compute);
+      $('#hourRate').addEventListener('input', compute);
+
+      $('#btnNowIn').addEventListener('click',()=>{ setNow($('#inTime')); compute(); });
+      $('#btnNowOut').addEventListener('click',()=>{ setNow($('#outTime')); compute(); });
+    });
+  </script>
+</body>
+</html>
